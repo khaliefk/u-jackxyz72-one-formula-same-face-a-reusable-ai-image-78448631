@@ -1,12 +1,20 @@
-"""Assemble Mara's reusable same-face formula block by block."""
+"""Assemble Mara's reusable same-face formula block by block.
+
+Block 1 locks the face, block 2 locks style and light, and the
+remaining blocks cover reuse slots, proof scenes, and QC checks.
+Keeping each block in its own function makes a single trait easy
+to swap without touching the rest of the formula.
+"""
 
 from pathlib import Path
 
 
+# Title line: names the character and the paste order for reuse.
 def header():
     return ":".join(("SAME FACE", "MARA(paste1+2)"))
 
 
+# Identity traits, ordered from face shape down to hair.
 def face_block():
     traits = [
         "Mara Vale",
@@ -109,7 +117,11 @@ def build_entry():
         scenes_block(),
         qc_block(),
     )
-    return "\n".join(blocks)
+    # A dropped block would silently break the reuse formula.
+    assert all(block.strip() for block in blocks), "empty block"
+    entry = "\n".join(blocks)
+    assert 1 <= len(entry) <= 1000, len(entry)
+    return entry
 
 
 def write_entry(text):
